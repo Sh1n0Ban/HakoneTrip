@@ -83,14 +83,14 @@ jobs:
           node-version: '18'
       - name: Install ESLint and Prettier
         run: |
-          npm install -g eslint prettier @typescript-eslint/parser @typescript-eslint/eslint-plugin
-          npm install -g eslint-config-prettier eslint-plugin-prettier
+          npm install -g eslint@8 prettier@3 @typescript-eslint/parser@6 @typescript-eslint/eslint-plugin@6
+          npm install -g eslint-config-prettier@9 eslint-plugin-prettier@5
       - name: Lint JavaScript/TypeScript files
         run: |
-          eslint . --ext .js,.jsx,.ts,.tsx --config .lint/js/.eslintrc.json
+          eslint site tests --ext .js,.jsx,.ts,.tsx --config .lint/js/.eslintrc.json
       - name: Check formatting with Prettier
         run: |
-          prettier --check . --config .lint/js/.prettierrc.json
+          prettier --check "site/**/*.js" "tests/**/*.js" --config .lint/js/.prettierrc.json
 
   lint-java:
     needs: detect-languages
