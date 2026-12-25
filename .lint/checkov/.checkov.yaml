@@ -1,0 +1,73 @@
+---
+# Checkov configuration file
+# Documentation: https://www.checkov.io/2.Basics/CLI%20Command%20Reference.html
+
+# Directories to scan
+directory:
+  - .
+
+# Output format (cli, json, junitxml, github_failed_only, sarif)
+output: cli
+
+# Compact output (pass/fail counts only)
+compact: false
+
+# Quiet mode (only show failed checks)
+quiet: false
+
+# Soft fail mode (exit with 0 even if issues found)
+soft-fail: false
+
+# Framework filter (terraform, cloudformation, kubernetes, dockerfile, etc.)
+# Leave empty to scan all supported frameworks
+framework:
+  - terraform
+  - terraform_plan
+  - cloudformation
+  - kubernetes
+  - dockerfile
+  - helm
+  - secrets
+
+# Skip specific checks (by check ID)
+# Example: CKV_AWS_20, CKV_AWS_21
+skip-check: []
+
+# Run only specific checks
+# check: []
+
+# Download external modules
+download-external-modules: true
+
+# Evaluate variables
+evaluate-variables: true
+
+# External checks directory (for custom policies)
+# external-checks-dir: []
+
+# Exclude paths
+skip-path:
+  - .git
+  - .github
+  - node_modules
+  - .terraform
+  - vendor
+
+# Baseline file (to track known issues)
+# baseline: .checkov.baseline
+
+# Enable/disable specific policy categories
+# CIS benchmarks, supply chain security, etc.
+check-categories:
+  - SECURITY
+  - COMPLIANCE
+  - NETWORKING
+  - IAM
+  - ENCRYPTION
+  - LOGGING
+  - BACKUP_AND_RECOVERY
+  - KUBERNETES
+
+# Severity threshold (LOW, MEDIUM, HIGH, CRITICAL)
+# Only report findings at or above this severity
+# skip-severity: LOW

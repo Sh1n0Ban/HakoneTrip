@@ -1,0 +1,275 @@
+name: Multi-Language Linting
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  detect-languages:
+    runs-on: ubuntu-latest
+    outputs:
+      has-python: ${{ steps.changes.outputs.python }}
+      has-javascript: ${{ steps.changes.outputs.javascript }}
+      has-typescript: ${{ steps.changes.outputs.typescript }}
+      has-java: ${{ steps.changes.outputs.java }}
+      has-csharp: ${{ steps.changes.outputs.csharp }}
+      has-go: ${{ steps.changes.outputs.go }}
+      has-rust: ${{ steps.changes.outputs.rust }}
+      has-cpp: ${{ steps.changes.outputs.cpp }}
+      has-php: ${{ steps.changes.outputs.php }}
+      has-ruby: ${{ steps.changes.outputs.ruby }}
+      has-markdown: ${{ steps.changes.outputs.markdown }}
+      has-terraform: ${{ steps.changes.outputs.terraform }}
+      has-json: ${{ steps.changes.outputs.json }}
+      has-yaml: ${{ steps.changes.outputs.yaml }}
+      has-iac: ${{ steps.changes.outputs.iac }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Detect file changes
+        id: changes
+        run: |
+          echo "python=$(find . -name '*.py' | wc -l | xargs test 0 -lt && echo true || echo false)" >> $GITHUB_OUTPUT
+          echo "javascript=$(find . -name '*.js' | wc -l | xargs test 0 -lt && echo true || echo false)" >> $GITHUB_OUTPUT
+          echo "typescript=$(find . -name '*.ts' -o -name '*.tsx' | wc -l | xargs test 0 -lt && echo true || echo false)" >> $GITHUB_OUTPUT
+          echo "java=$(find . -name '*.java' | wc -l | xargs test 0 -lt && echo true || echo false)" >> $GITHUB_OUTPUT
+          echo "csharp=$(find . -name '*.cs' | wc -l | xargs test 0 -lt && echo true || echo false)" >> $GITHUB_OUTPUT
+          echo "go=$(find . -name '*.go' | wc -l | xargs test 0 -lt && echo true || echo false)" >> $GITHUB_OUTPUT
+          echo "rust=$(find . -name '*.rs' | wc -l | xargs test 0 -lt && echo true || echo false)" >> $GITHUB_OUTPUT
+          echo "cpp=$(find . -name '*.cpp' -o -name '*.hpp' -o -name '*.c' -o -name '*.h' | wc -l | xargs test 0 -lt && echo true || echo false)" >> $GITHUB_OUTPUT
+          echo "php=$(find . -name '*.php' | wc -l | xargs test 0 -lt && echo true || echo false)" >> $GITHUB_OUTPUT
+          echo "ruby=$(find . -name '*.rb' | wc -l | xargs test 0 -lt && echo true || echo false)" >> $GITHUB_OUTPUT
+          echo "markdown=$(find . -name '*.md' | wc -l | xargs test 0 -lt && echo true || echo false)" >> $GITHUB_OUTPUT
+          echo "terraform=$(find . -name '*.tf' -o -name '*.tfvars' | wc -l | xargs test 0 -lt && echo true || echo false)" >> $GITHUB_OUTPUT
+          echo "json=$(find . -name '*.json' | wc -l | xargs test 0 -lt && echo true || echo false)" >> $GITHUB_OUTPUT
+          echo "yaml=$(find . -name '*.yml' -o -name '*.yaml' | wc -l | xargs test 0 -lt && echo true || echo false)" >> $GITHUB_OUTPUT
+          echo "iac=$(find . \( -name '*.tf' -o -name '*.tfvars' -o -name '*.yaml' -o -name '*.yml' -o -name 'Dockerfile*' \) | wc -l | xargs test 0 -lt && echo true || echo false)" >> $GITHUB_OUTPUT
+
+  lint-python:
+    needs: detect-languages
+    if: needs.detect-languages.outputs.has-python == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.x'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install flake8 black isort mypy bandit
+      - name: Lint with flake8
+        run: flake8 . --config .lint/python/setup.cfg --count --select=E9,F63,F7,F82 --show-source --statistics
+      - name: Check formatting with black
+        run: black --check . --config .lint/python/pyproject.toml
+      - name: Check import sorting with isort
+        run: isort --check-only . --settings-path .lint/python
+      - name: Type check with mypy
+        run: mypy . --config-file .lint/python/setup.cfg || true
+      - name: Security check with bandit
+        run: bandit -r . -f json || true
+
+  lint-javascript-typescript:
+    needs: detect-languages
+    if: needs.detect-languages.outputs.has-javascript == 'true' || needs.detect-languages.outputs.has-typescript == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      - name: Install ESLint and Prettier
+        run: |
+          npm install -g eslint prettier @typescript-eslint/parser @typescript-eslint/eslint-plugin
+          npm install -g eslint-config-prettier eslint-plugin-prettier
+      - name: Lint JavaScript/TypeScript files
+        run: |
+          eslint . --ext .js,.jsx,.ts,.tsx --config .lint/js/.eslintrc.json
+      - name: Check formatting with Prettier
+        run: |
+          prettier --check . --config .lint/js/.prettierrc.json
+
+  lint-java:
+    needs: detect-languages
+    if: needs.detect-languages.outputs.has-java == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK
+        uses: actions/setup-java@v3
+        with:
+          java-version: '11'
+          distribution: 'adopt'
+      - name: Run Checkstyle
+        run: |
+          wget https://github.com/checkstyle/checkstyle/releases/download/checkstyle-10.12.4/checkstyle-10.12.4-all.jar
+          java -jar checkstyle-10.12.4-all.jar -c .lint/java/checkstyle.xml . || echo "Checkstyle completed with warnings"
+
+  lint-csharp:
+    needs: detect-languages
+    if: needs.detect-languages.outputs.has-csharp == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v3
+        with:
+          dotnet-version: '6.0'
+      - name: Install dotnet format
+        run: dotnet tool install -g dotnet-format
+      - name: Run dotnet format
+        run: dotnet format --verify-no-changes --verbosity diagnostic
+
+  lint-go:
+    needs: detect-languages
+    if: needs.detect-languages.outputs.has-go == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: '1.20'
+      - name: Run golangci-lint
+        uses: golangci/golangci-lint-action@v3
+        with:
+          version: latest
+          args: --config .lint/go/.golangci.yml
+
+  lint-rust:
+    needs: detect-languages
+    if: needs.detect-languages.outputs.has-rust == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+      - name: Run rustfmt
+        run: cargo fmt --all -- --check
+      - name: Run clippy
+        run: cargo clippy -- -D warnings
+
+  lint-cpp:
+    needs: detect-languages
+    if: needs.detect-languages.outputs.has-cpp == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install cppcheck
+        run: sudo apt-get install -y cppcheck
+      - name: Run cppcheck
+        run: cppcheck --enable=all --inconclusive --xml --xml-version=2 . 2> cppcheck-result.xml || true
+
+  lint-php:
+    needs: detect-languages
+    if: needs.detect-languages.outputs.has-php == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          tools: composer
+      - name: Install PHP CodeSniffer
+        run: composer global require squizlabs/php_codesniffer
+      - name: Run PHP CodeSniffer
+        run: ~/.composer/vendor/bin/phpcs --standard=.lint/php/phpcs.xml .
+
+  lint-ruby:
+    needs: detect-languages
+    if: needs.detect-languages.outputs.has-ruby == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.0'
+      - name: Install RuboCop
+        run: gem install rubocop
+      - name: Run RuboCop
+        run: rubocop -c .lint/ruby/.rubocop.yml
+
+  lint-markdown:
+    needs: detect-languages
+    if: needs.detect-languages.outputs.has-markdown == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      - name: Install markdownlint-cli
+        run: npm install -g markdownlint-cli
+      - name: Run markdownlint
+        run: markdownlint . -c .lint/markdown/.markdownlint.json
+
+  lint-terraform:
+    needs: detect-languages
+    if: needs.detect-languages.outputs.has-terraform == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup TFLint
+        uses: terraform-linters/setup-tflint@v3
+        with:
+          tflint_version: latest
+      - name: Initialize TFLint
+        run: tflint --init --config .lint/terraform/.tflint.hcl
+      - name: Run TFLint
+        run: tflint --config .lint/terraform/.tflint.hcl --recursive
+
+  lint-json:
+    needs: detect-languages
+    if: needs.detect-languages.outputs.has-json == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+      - name: Install jsonlint
+        run: npm install -g jsonlint
+      - name: Run jsonlint
+        run: |
+          find . -name "*.json" -not -path "*/node_modules/*" -not -path "*/.git/*" -exec jsonlint -q {} \;
+
+  lint-yaml:
+    needs: detect-languages
+    if: needs.detect-languages.outputs.has-yaml == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.x'
+      - name: Install yamllint
+        run: pip install yamllint
+      - name: Run yamllint
+        run: yamllint -c .lint/yaml/.yamllint .
+
+  lint-checkov:
+    needs: detect-languages
+    if: needs.detect-languages.outputs.has-iac == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.x'
+      - name: Install Checkov
+        run: pip install checkov
+      - name: Run Checkov
+        run: checkov --config-file .lint/checkov/.checkov.yaml
+        continue-on-error: true

@@ -1,0 +1,8 @@
+{
+  "comments": false,
+  "trailing-commas": false,
+  "max-line-length": 120,
+  "indent": 2,
+  "sort-keys": false,
+  "validate": true
+}
