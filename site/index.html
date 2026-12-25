@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>箱根 1泊2日トリップ 2027.01.10-11 | 天成園 ＆ 大涌谷</title>
+    <meta
+      name="description"
+      content="2027年1月10日〜11日 新宿発ロマンスカーで行く箱根湯本温泉 天成園・大涌谷のインタラクティブ1泊2日旅行プラン"
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♨️</text></svg>"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="container hero-inner">
+        <span class="badge">2027年1月10日（日）〜 1月11日（月・祝） 1泊2日</span>
+        <h1>箱根 温泉 ＆ 大涌谷トリップ</h1>
+        <p class="hero-subtitle">
+          新宿駅スタート・小田急ロマンスカーで行く、箱根湯本温泉「天成園」と冬の絶景旅
+        </p>
+
+        <div class="route-strip" aria-label="旅のハイライト">
+          <span class="route-pill">🚉 新宿駅 集合</span>
+          <span class="route-arrow" aria-hidden="true">→</span>
+          <span class="route-pill">🚄 ロマンスカー</span>
+          <span class="route-arrow" aria-hidden="true">→</span>
+          <span class="route-pill">🧳 天成園 荷物預け</span>
+          <span class="route-arrow" aria-hidden="true">→</span>
+          <span class="route-pill">🌋 大涌谷</span>
+          <span class="route-arrow" aria-hidden="true">→</span>
+          <span class="route-pill">♨️ 天成園 宿泊</span>
+        </div>
+
+        <nav class="quick-nav" aria-label="ページ内ナビゲーション">
+          <a href="#simulator">朝シミュレーター</a>
+          <a href="#timeline">タイムライン</a>
+          <a href="#hotel">天成園ガイド</a>
+          <a href="#budget">予算試算</a>
+          <a href="#checklist">持ち物チェック</a>
+          <a href="#official">公式リンク</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container main-content">
+      <div class="notice-banner" role="note">
+        <strong>ℹ️ 時刻・料金について：</strong>
+        <span id="disclaimer-text"></span>
+      </div>
+
+      <!-- 1. 朝スケジュール・シミュレーター -->
+      <section id="simulator" class="card section">
+        <div class="section-header">
+          <div>
+            <h2>🚄 朝スケジュール・シミュレーター</h2>
+            <p class="section-desc">
+              新宿発のロマンスカー便を選ぶと、集合時刻・天成園の荷物預け・大涌谷到着目安を自動で計算します。
+            </p>
+          </div>
+          <label class="select-group">
+            <span>往路ロマンスカー便</span>
+            <select id="romancecar-select" aria-label="往路ロマンスカー便を選択"></select>
+          </label>
+        </div>
+
+        <p id="romancecar-note" class="sim-note"></p>
+        <div id="simulator-steps" class="sim-grid" aria-live="polite"></div>
+        <div id="ropeway-status" class="status-pill"></div>
+      </section>
+
+      <!-- 2. インタラクティブ・タイムライン -->
+      <section id="timeline" class="card section">
+        <div class="section-header">
+          <div>
+            <h2>🗓️ インタラクティブ・タイムライン</h2>
+            <p class="section-desc">
+              各スポットをタップすると詳細メモや公式リンクが開きます。
+            </p>
+          </div>
+          <div class="timeline-actions">
+            <button type="button" id="expand-all-btn" class="btn-secondary">
+              すべて開く
+            </button>
+            <button type="button" id="collapse-all-btn" class="btn-secondary">
+              すべて閉じる
+            </button>
+          </div>
+        </div>
+
+        <div id="day-tabs" class="day-tabs" role="tablist" aria-label="日程切替">
+          <button
+            type="button"
+            class="day-tab active"
+            role="tab"
+            aria-selected="true"
+            data-day="day1"
+          >
+            Day 1｜1/10（日）新宿 → 天成園 → 大涌谷
+          </button>
+          <button
+            type="button"
+            class="day-tab"
+            role="tab"
+            aria-selected="false"
+            data-day="day2"
+          >
+            Day 2｜1/11（月・祝）選べる観光 → 新宿
+          </button>
+        </div>
+
+        <div id="day2-plan-picker" class="plan-picker hidden" aria-label="Day 2 コース選択"></div>
+
+        <div class="filter-bar" id="category-filters" role="group" aria-label="カテゴリ絞り込み">
+          <button type="button" class="filter-chip active" data-category="all">
+            すべて
+          </button>
+          <button type="button" class="filter-chip" data-category="transport">
+            🚃 移動
+          </button>
+          <button type="button" class="filter-chip" data-category="sightseeing">
+            🌋 観光
+          </button>
+          <button type="button" class="filter-chip" data-category="hotel">
+            ♨️ ホテル・温泉
+          </button>
+          <button type="button" class="filter-chip" data-category="food">
+            🍽️ グルメ・お土産
+          </button>
+        </div>
+
+        <div id="timeline-list" class="timeline-list"></div>
+      </section>
+
+      <!-- 3. 宿泊先ガイド：天成園 -->
+      <section id="hotel" class="card section">
+        <h2>♨️ 宿泊先ガイド：箱根湯本温泉 天成園</h2>
+        <div class="hotel-grid">
+          <div class="info-box">
+            <h3>チェックイン・荷物預かり</h3>
+            <ul>
+              <li><strong>チェックイン：</strong>15:00〜 / <strong>チェックアウト：</strong>〜10:00</li>
+              <li id="hotel-baggage-note"></li>
+            </ul>
+          </div>
+          <div class="info-box">
+            <h3>箱根湯本駅からのアクセス</h3>
+            <p id="hotel-access-note"></p>
+          </div>
+          <div class="info-box">
+            <h3>館内の見どころ</h3>
+            <ul>
+              <li>全長17mの屋上<strong>「天空大露天風呂」</strong></li>
+              <li>パワースポット庭園<strong>「玉簾の瀧」「玉簾神社」</strong></li>
+              <li>和洋中ライブキッチン付きバイキング</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 予算・交通費シミュレーター -->
+      <section id="budget" class="card section">
+        <h2>💰 予算・交通費シミュレーター</h2>
+        <p class="section-desc">
+          箱根フリーパスやチケットレス特急券の有無・宿泊費を動かして、1人あたりと合計予算をすぐ試算できます。
+        </p>
+
+        <div class="budget-layout">
+          <form id="budget-form" class="budget-controls">
+            <div class="control-row">
+              <label for="budget-people">人数：<strong id="people-val">2</strong>名</label>
+              <input id="budget-people" type="range" min="1" max="6" value="2" />
+            </div>
+
+            <div class="toggle-row">
+              <label class="checkbox-card">
+                <input id="budget-freepass" type="checkbox" checked />
+                <span>
+                  <strong>箱根フリーパス（2日間・新宿発）</strong>
+                  <small>6,100円/人（登山電車・ケーブルカー・ロープウェイ・バス乗り放題）</small>
+                </span>
+              </label>
+
+              <label class="checkbox-card">
+                <input id="budget-ticketless" type="checkbox" checked />
+                <span>
+                  <strong>ロマンスカー チケットレス特急券</strong>
+                  <small>片道 1,150円（窓口1,200円より往復100円お得）</small>
+                </span>
+              </label>
+            </div>
+
+            <div class="control-row">
+              <label for="budget-hotel">
+                宿泊費（1人あたり）：<strong id="hotel-val">¥22,000</strong>
+              </label>
+              <input
+                id="budget-hotel"
+                type="range"
+                min="12000"
+                max="45000"
+                step="1000"
+                value="22000"
+              />
+            </div>
+
+            <div class="control-row">
+              <label for="budget-food">
+                食事・お土産・カフェ（1人あたり）：<strong id="food-val">¥8,000</strong>
+              </label>
+              <input
+                id="budget-food"
+                type="range"
+                min="2000"
+                max="20000"
+                step="500"
+                value="8000"
+              />
+            </div>
+          </form>
+
+          <div class="budget-summary" aria-live="polite">
+            <div class="summary-main">
+              <span class="summary-label">合計目安（<span id="summary-people">2</span>名）</span>
+              <strong id="summary-group-total" class="summary-price">¥76,800</strong>
+            </div>
+            <div class="summary-sub">
+              <span>1人あたり目安</span>
+              <strong id="summary-person-total">¥38,400</strong>
+            </div>
+            <dl class="breakdown-list">
+              <div>
+                <dt>交通費（1人）</dt>
+                <dd id="summary-transport">¥8,400</dd>
+              </div>
+              <div>
+                <dt>宿泊費（1人）</dt>
+                <dd id="summary-hotel">¥22,000</dd>
+              </div>
+              <div>
+                <dt>食事・お土産（1人）</dt>
+                <dd id="summary-food">¥8,000</dd>
+              </div>
+              <div>
+                <dt>Day 2 施設費目安（1人）</dt>
+                <dd id="summary-extra">¥0</dd>
+              </div>
+            </dl>
+            <p id="freepass-tip" class="tip-badge"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. 持ち物＆事前準備チェックリスト -->
+      <section id="checklist" class="card section">
+        <div class="section-header">
+          <div>
+            <h2>✅ 持ち物 ＆ 事前準備チェックリスト</h2>
+            <p class="section-desc">
+              チェック状態はこのブラウザに自動保存されます。自由に追加・削除もできます。
+            </p>
+          </div>
+          <button type="button" id="checklist-reset-btn" class="btn-secondary">
+            初期状態に戻す
+          </button>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span>準備の進捗</span>
+            <strong id="checklist-progress-text">0 / 8（0%）</strong>
+          </div>
+          <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="checklist-progressbar">
+            <div class="progress-fill" id="checklist-progress-fill"></div>
+          </div>
+        </div>
+
+        <form id="checklist-add-form" class="add-form">
+          <input
+            type="text"
+            id="checklist-input"
+            placeholder="持ち物やメモを追加（例：常備薬、エコバッグ）"
+            aria-label="新しいチェック項目"
+          />
+          <select id="checklist-category" aria-label="カテゴリ">
+            <option value="持ち物">持ち物</option>
+            <option value="事前予約">事前予約</option>
+            <option value="当日メモ">当日メモ</option>
+          </select>
+          <button type="submit" class="btn-primary">追加</button>
+        </form>
+
+        <ul id="checklist-list" class="checklist-list"></ul>
+      </section>
+
+      <!-- 6. 公式情報リンク集 -->
+      <section id="official" class="card section">
+        <h2>🔗 公式情報・当日運行状況リンク集</h2>
+        <p class="section-desc">
+          ロマンスカーの最新時刻・空席確認、大涌谷ロープウェイの当日運行状況は必ず公式ページでご確認ください。
+        </p>
+        <div id="official-links" class="links-grid"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <p>Hakone Trip 2027 (2027-01-10 〜 2027-01-11) — Deployed via GitHub Pages</p>
+      </div>
+    </footer>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>
