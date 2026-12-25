@@ -38,4 +38,3 @@ python3 -m http.server 8080 --directory site
 4. `main` にマージ（または Actions から `Deploy GitHub Pages` を手動実行）すると自動公開されます
 
 > 公開 URL 目安：`https://sh1n0ban.github.io/HakoneTrip/`
-

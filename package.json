@@ -5,6 +5,6 @@
   "type": "module",
   "description": "Interactive travel plan for 2027-01-10 Hakone 1-night 2-day trip (Shinjuku start, Tenseien, Owakudani)",
   "scripts": {
-    "test": "node --test tests/**/*.test.js"
+    "test": "node --test tests/*.test.js"
   }
 }
