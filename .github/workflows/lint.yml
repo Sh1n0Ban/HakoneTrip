@@ -87,7 +87,7 @@ jobs:
           npm install -g eslint-config-prettier@9 eslint-plugin-prettier@5
       - name: Lint JavaScript/TypeScript files
         run: |
-          eslint site tests --ext .js,.jsx,.ts,.tsx --config .lint/js/.eslintrc.json
+          eslint site tests --ext .js,.jsx,.ts,.tsx --config .lint/js/.eslintrc.json --resolve-plugins-relative-to "$(npm root -g)"
       - name: Check formatting with Prettier
         run: |
           prettier --check "site/**/*.js" "tests/**/*.js" --config .lint/js/.prettierrc.json
