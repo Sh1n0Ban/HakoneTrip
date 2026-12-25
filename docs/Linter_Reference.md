@@ -362,6 +362,7 @@ rules:
   - 参考: [Checkov](https://www.checkov.io/)
 
 主な機能
+
 - 1000以上の組み込みポリシー
 - CIS Benchmarks への準拠チェック
 - AWS, Azure, GCP のベストプラクティス検証
