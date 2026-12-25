@@ -1,6 +1,6 @@
 {
   "name": "hakone-trip",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Interactive travel plan for 2027-01-10 Hakone 1-night 2-day trip (Shinjuku start, Tenseien, Owakudani)",
